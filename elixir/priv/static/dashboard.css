@@ -109,6 +109,28 @@ button.secondary:hover {
   color: var(--ink);
 }
 
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 0.72rem 0.86rem;
+  font: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+
+input:focus {
+  border-color: rgba(16, 163, 127, 0.45);
+  box-shadow: 0 0 0 3px rgba(16, 163, 127, 0.16);
+  outline: none;
+}
+
 pre {
   margin: 0;
   white-space: pre-wrap;
@@ -270,6 +292,67 @@ pre,
 .section-card {
   border-radius: 24px;
   padding: 1.15rem;
+}
+
+.settings-shell {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.settings-title {
+  font-size: clamp(1.9rem, 3.8vw, 2.9rem);
+}
+
+.settings-actions {
+  gap: 0.6rem;
+}
+
+.settings-notice {
+  background: var(--accent-soft);
+  border-color: rgba(16, 163, 127, 0.26);
+}
+
+.settings-card {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.settings-form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.settings-form label {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.settings-form-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.settings-card-danger {
+  border-color: #f6d3cf;
+  background: linear-gradient(180deg, #fff 0%, var(--danger-soft) 100%);
+}
+
+.danger-button {
+  background: var(--danger);
+  border-color: var(--danger);
+  box-shadow: 0 8px 20px rgba(180, 35, 24, 0.18);
+}
+
+.danger-button:hover {
+  box-shadow: 0 12px 24px rgba(180, 35, 24, 0.24);
+}
+
+.settings-insight {
+  margin-top: 0.25rem;
 }
 
 .section-header {

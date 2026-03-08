@@ -64,6 +64,9 @@ defmodule SymphonyElixirWeb.DashboardLive do
               <span class="status-badge-dot"></span>
               Offline
             </span>
+            <a class="subtle-button nav-pill" href="/profile/settings">
+              Profile & Settings
+            </a>
           </div>
         </div>
       </header>

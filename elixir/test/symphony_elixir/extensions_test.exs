@@ -4,7 +4,9 @@ defmodule SymphonyElixir.ExtensionsTest do
   import Phoenix.ConnTest
   import Phoenix.LiveViewTest
 
+  alias SymphonyElixir.CallRen.PhoneAgentConfig
   alias SymphonyElixir.Linear.Adapter
+  alias SymphonyElixir.ProfileSettings
   alias SymphonyElixir.Tracker.Memory
 
   @endpoint SymphonyElixirWeb.Endpoint
@@ -96,6 +98,16 @@ defmodule SymphonyElixir.ExtensionsTest do
 
     on_exit(fn ->
       Application.put_env(:symphony_elixir, SymphonyElixirWeb.Endpoint, endpoint_config)
+    end)
+
+    :ok
+  end
+
+  setup do
+    ProfileSettings.clear()
+
+    on_exit(fn ->
+      ProfileSettings.clear()
     end)
 
     :ok
@@ -531,6 +543,7 @@ defmodule SymphonyElixir.ExtensionsTest do
 
     {:ok, view, html} = live(build_conn(), "/")
     assert html =~ "Operations Dashboard"
+    assert html =~ "Profile &amp; Settings"
     assert html =~ "MT-HTTP"
     assert html =~ "MT-RETRY"
     assert html =~ "rendered"
@@ -585,6 +598,60 @@ defmodule SymphonyElixir.ExtensionsTest do
     assert_eventually(fn ->
       render(view) =~ "agent message content streaming: structured update"
     end)
+  end
+
+  test "settings liveview renders and persists profile controls" do
+    orchestrator_name = Module.concat(__MODULE__, :SettingsOrchestrator)
+
+    {:ok, _pid} =
+      StaticOrchestrator.start_link(
+        name: orchestrator_name,
+        snapshot: static_snapshot(),
+        refresh: %{
+          queued: true,
+          coalesced: false,
+          requested_at: DateTime.utc_now(),
+          operations: ["poll"]
+        }
+      )
+
+    start_test_endpoint(orchestrator: orchestrator_name, snapshot_timeout_ms: 50)
+
+    {:ok, view, html} = live(build_conn(), "/profile/settings")
+    assert html =~ "Settings"
+    assert html =~ "Generate Insight"
+    assert html =~ "Log Out"
+
+    render_submit(
+      element(view, "form[phx-submit='save_contact']"),
+      %{"profile" => %{"email" => "agent@example.com", "phone" => "+14155550100"}}
+    )
+
+    updated_html = render(view)
+    assert updated_html =~ "Contact settings saved."
+    assert updated_html =~ "agent@example.com"
+    assert updated_html =~ "+14155550100"
+
+    render_submit(element(view, "form[phx-submit='save_call_pin']"), %{"profile" => %{"call_pin" => "1234"}})
+    pin_html = render(view)
+    assert pin_html =~ "Phone-agent call PIN saved."
+    assert PhoneAgentConfig.phone_call_pin() == "1234"
+
+    render_submit(element(view, "form[phx-submit='save_call_pin']"), %{"profile" => %{"call_pin" => "abc"}})
+    assert render(view) =~ "PIN must be 4 to 8 digits."
+    assert PhoneAgentConfig.phone_call_pin() == "1234"
+
+    render_click(element(view, "button[phx-click='generate_insight']"))
+    insight_html = render(view)
+    assert insight_html =~ "Insight generated."
+    assert insight_html =~ "Runtime snapshot:"
+    assert insight_html =~ "MT-HTTP"
+
+    render_click(element(view, "button[phx-click='logout']"))
+    assert_redirect(view, "/")
+    assert ProfileSettings.fetch().email == ""
+    assert ProfileSettings.fetch().phone == ""
+    assert PhoneAgentConfig.phone_call_pin() == ""
   end
 
   test "dashboard liveview renders an unavailable state without crashing" do
